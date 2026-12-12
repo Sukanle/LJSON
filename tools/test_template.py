@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render templates/basic into a temporary project and run it.
+"""Render packages/ljson/templates/basic into a temporary project and run it.
 
 The published template depends on the package by version; this checker rewrites
 that one line to a path dependency so it can run before a release exists.
@@ -16,7 +16,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = ROOT / "templates" / "basic"
+PACKAGE = ROOT / "packages" / "ljson"
+TEMPLATE = PACKAGE / "templates" / "basic"
 NAME = "ljson-template"
 VERSION = "5.0.6"
 
@@ -30,11 +31,12 @@ def main() -> int:
     try:
         (work / "src").mkdir()
         manifest = (TEMPLATE / "mcpp.toml.in").read_text()
-        manifest = (manifest.replace("{{project.name}}", NAME)
-                            .replace("{{self.name}}", "sukanle.mwrap.ljson")
-                            .replace("{{self.version}}", VERSION))
-        manifest = manifest.replace(f'sukanle.mwrap.ljson = "{VERSION}"',
-                                    f'sukanle.mwrap.ljson = {{ path = "{ROOT.as_posix()}" }}')
+        manifest = (
+            manifest.replace("{{project.name}}", NAME)
+            .replace("{{self.name}}", "skl.ljson")
+            .replace("{{self.version}}", VERSION)
+        )
+        manifest = manifest.replace(f'skl.ljson = "{VERSION}"', f'skl.ljson = {{ path = "{PACKAGE.as_posix()}" }}')
         (work / "mcpp.toml").write_text(manifest)
         program = (TEMPLATE / "src" / "main.cpp.in").read_text().replace("{{project.name}}", NAME)
         (work / "src" / "main.cpp").write_text(program)
@@ -42,10 +44,10 @@ def main() -> int:
         command = ["mcpp", "run"]
         if args.toolchain:
             command += ["--toolchain", args.toolchain]
-        result = subprocess.run(command, cwd=work, capture_output=True, text=True,
-                                env=dict(os.environ, XLINGS_NON_INTERACTIVE="1"))
-        expected = ["LJSON 5.0.6 (mask 0xcafe)", "tag 2: streaming",
-                    '{"name":"LJSON","version":"5.0.6"']
+        result = subprocess.run(
+            command, cwd=work, capture_output=True, text=True, env=dict(os.environ, XLINGS_NON_INTERACTIVE="1")
+        )
+        expected = ["LJSON 5.0.6 (mask 0xcafe)", "tag 2: streaming", '{"name":"LJSON","version":"5.0.6"']
         ok = result.returncode == 0 and all(text in result.stdout for text in expected)
         print(f"template/basic {'ok' if ok else 'FAIL'}")
         if not ok:

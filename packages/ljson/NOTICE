@@ -1,0 +1,11 @@
+LJSON: LJSON as a C++23 module
+Copyright (c) 2026 Sukanle and contributors
+
+The wrapper contributions are licensed under the Apache License, Version 2.0.
+LJSON itself is licensed under the MIT License, and its source, license and
+copyright notice are retained byte for byte in upstream/ljson/.
+
+Upstream: LJSON, https://github.com/Sukanle/LJSON
+  Copyright (C) 2019-.... Jing Leng
+  Contact: Jing Leng <lengjingzju@163.com>
+  License: MIT (upstream/ljson/LICENSE)

@@ -1,0 +1,37 @@
+// {{project.name}}: LJSON through import skl.ljson, the C++ API.
+// Documents own their DOM; values are views, and strings/lists are STL types.
+import std;
+import skl.ljson;
+
+namespace ljson = skl::ljson;
+
+int main() {
+    // A JSON5 document: a trailing comma and a hex number are accepted by
+    // default.  Document::parse copies the text into the parser's buffer.
+    constexpr std::string_view source = R"({
+        "name": "LJSON",
+        "version": "5.0.6",
+        "tags": ["json5", "fast", "streaming",],
+        "mask": 0xCAFE,
+    })";
+
+    auto document = ljson::Document::parse(source);
+    if (!document) {
+        std::println("parse failed");
+        return 1;
+    }
+
+    ljson::Value root = document->root();
+    std::println("{} {} (mask {:#x})",
+                 root["name"].as_string().value_or("?"),
+                 root["version"].as_string().value_or("?"),
+                 root["mask"].as_uint().value_or(0));
+
+    ljson::Value tags = root["tags"];
+    for (std::size_t i = 0; i < tags.size(); ++i) {
+        std::println("tag {}: {}", i, tags[i].as_string().value_or("?"));
+    }
+
+    auto compact = document->to_string(false);
+    std::println("{}", compact.value_or("(print failed)"));
+}

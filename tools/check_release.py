@@ -15,8 +15,9 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGE = "sukanle.mwrap.ljson"
-UPSTREAM = ROOT / "upstream" / "ljson"
+PACKAGE_DIR = ROOT / "packages" / "ljson"
+IDENTITY = "skl.ljson"
+UPSTREAM = PACKAGE_DIR / "upstream" / "ljson"
 
 
 def fail(message: str) -> None:
@@ -25,7 +26,11 @@ def fail(message: str) -> None:
 
 
 def main() -> int:
-    manifest = tomllib.loads((ROOT / "mcpp.toml").read_text())
+    workspace = tomllib.loads((ROOT / "mcpp.toml").read_text()).get("workspace", {})
+    if "packages/ljson" not in workspace.get("members", []):
+        fail("the workspace does not list packages/ljson")
+
+    manifest = tomllib.loads((PACKAGE_DIR / "mcpp.toml").read_text())
     package = manifest["package"]
     metadata = package.get("metadata", {}).get("mwrap", {})
     upstream = tomllib.loads((UPSTREAM / "upstream.toml").read_text())
@@ -40,21 +45,44 @@ def main() -> int:
     if package["license"] != "Apache-2.0":
         fail("the wrapper license is Apache-2.0")
 
-    for required in ("LICENSE", "NOTICE", "README.md", "README.zh.md", "docs/skill.md",
-                     "src/ljson.cppm", "src/inline.cpp", "src/macros.cppm"):
+    for required in (
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "docs/skill.md",
+        "modules/ljson.cppm",
+        "modules/mwrap_ljson.cppm",
+        "modules/macros.cppm",
+        "src/ljson.cpp",
+        "src/mwrap_ljson.cpp",
+        "include/ljson/json.h",
+        "include/ljson/jnum.h",
+        "templates/basic/template.toml",
+        "upstream/ljson/upstream.toml",
+    ):
+        if not (PACKAGE_DIR / required).is_file():
+            fail(f"missing packages/ljson/{required}")
+
+    for required in ("README.md", "README.zh.md", "mcpp.toml"):
         if not (ROOT / required).is_file():
             fail(f"missing {required}")
 
     if package.get("agent_skill_doc") != "docs/skill.md":
         fail("agent_skill_doc must name docs/skill.md")
-    if package.get("namespace") != "sukanle.mwrap" or package.get("name") != "ljson":
-        fail(f"package identity is not {PACKAGE}")
+    if package.get("namespace") != "skl" or package.get("name") != "ljson":
+        fail(f"package identity is not {IDENTITY}")
     if "mcpplibs" in package.get("repo", ""):
         fail("a personal wrapper cannot claim a mcpplibs repository")
 
+    # Deployed files live in the package archive, so the package carries its own
+    # copies of the repository-level license and notice.
+    for name in ("LICENSE", "NOTICE"):
+        if (PACKAGE_DIR / name).read_bytes() != (ROOT / name).read_bytes():
+            fail(f"packages/ljson/{name} differs from the repository {name}")
+
     for header in ("json.h", "jnum.h"):
         vendored = (UPSTREAM / "src" / header).read_bytes()
-        public = (ROOT / "include" / "ljson" / header).read_bytes()
+        public = (PACKAGE_DIR / "include" / "ljson" / header).read_bytes()
         if vendored != public:
             fail(f"include/ljson/{header} differs from the vendored upstream header")
 
@@ -68,12 +96,14 @@ def main() -> int:
 
     for language in ("README.md", "README.zh.md"):
         text = (ROOT / language).read_text()
-        for needle in (PACKAGE, "5.0.6", "upstream/ljson/"):
+        for needle in (IDENTITY, "5.0.6", "upstream/ljson/"):
             if needle not in text:
                 fail(f"{language} does not mention {needle}")
 
-    print(f"records: {PACKAGE} {version} over LJSON {upstream['version']} "
-          f"({len(upstream.get('file', []))} source files, {len(upstream.get('document', []))} documents)")
+    print(
+        f"records: {IDENTITY} {version} over LJSON {upstream['version']} "
+        f"({len(upstream.get('file', []))} source files, {len(upstream.get('document', []))} documents)"
+    )
     return 0
 
 

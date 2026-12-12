@@ -7,15 +7,15 @@ upstream change is never silently missed:
   * types and enumerators of the headers are re-exported under their names;
   * functions with external linkage are re-exported under their names;
   * the `static inline` functions have internal linkage and cannot be
-    exported by name.  Each keeps its upstream name and signature in
-    namespace sukanle::mwrap::ljson and calls upstream's own body
-    (src/inline.cpp);
-  * the object-like macros of the headers become constants in
-    sukanle::mwrap::ljson::macros.
+    exported name.  Each is adapted as a global function of the same name and
+    signature, calling upstream's own body (packages/ljson/src/mwrap_ljson.cpp);
+  * the object-like macros of the headers become global constants in
+    skl.mwrap.ljson.macros.
 
 Run from the repository root:
 
-    python3 tools/gen_exports.py          # write src/*.cppm and src/inline.cpp
+    python3 tools/gen_exports.py          # write packages/ljson/modules/*.cppm
+                                          # and packages/ljson/src/mwrap_ljson.cpp
     python3 tools/gen_exports.py --check  # fail if the generated files are stale
 """
 
@@ -33,66 +33,122 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UPSTREAM = ROOT / "upstream" / "ljson" / "src"
-SRC = ROOT / "src"
+PACKAGE = ROOT / "packages" / "ljson"
+UPSTREAM = PACKAGE / "upstream" / "ljson" / "src"
+MODULES = PACKAGE / "modules"
+SRC = PACKAGE / "src"
 HEADERS = ("json.h", "jnum.h")
-VERSION = tomllib.loads((ROOT / "mcpp.toml").read_text())["package"]["version"]
+VERSION = tomllib.loads((PACKAGE / "mcpp.toml").read_text())["package"]["version"]
 
 # Function-like macros of the headers that stay macros in C++ and only alias a
 # function.  They are adapted next to the `static inline` functions so that a
 # module user calls them by name too.  (return type, [(parameter type, name)],
 # callee, [arguments]).
 ALIASES = [
-    ("json_object *", "json_array_append_null", [("json_object *", "array")],
-     "json_add_null_to_array", ["array"]),
-    ("json_object *", "json_array_append_array", [("json_object *", "array")],
-     "json_add_array_to_array", ["array"]),
-    ("json_object *", "json_array_append_object", [("json_object *", "array")],
-     "json_add_object_to_array", ["array"]),
-    ("json_object *", "json_object_append_null",
-     [("json_object *", "object"), ("json_string_t *", "jkey")],
-     "json_add_null_to_object", ["object", "jkey"]),
-    ("json_object *", "json_object_append_array",
-     [("json_object *", "object"), ("json_string_t *", "jkey")],
-     "json_add_array_to_object", ["object", "jkey"]),
-    ("json_object *", "json_object_append_object",
-     [("json_object *", "object"), ("json_string_t *", "jkey")],
-     "json_add_object_to_object", ["object", "jkey"]),
-    ("json_object *", "pjson_array_append_null",
-     [("json_object *", "array"), ("json_mem_t *", "mem")],
-     "pjson_add_null_to_array", ["array", "mem"]),
-    ("json_object *", "pjson_array_append_array",
-     [("json_object *", "array"), ("json_mem_t *", "mem")],
-     "pjson_add_array_to_array", ["array", "mem"]),
-    ("json_object *", "pjson_array_append_object",
-     [("json_object *", "array"), ("json_mem_t *", "mem")],
-     "pjson_add_object_to_array", ["array", "mem"]),
-    ("json_object *", "pjson_object_append_null",
-     [("json_object *", "object"), ("json_string_t *", "jkey"), ("json_mem_t *", "mem")],
-     "pjson_add_null_to_object", ["object", "jkey", "mem"]),
-    ("json_object *", "pjson_object_append_array",
-     [("json_object *", "object"), ("json_string_t *", "jkey"), ("json_mem_t *", "mem")],
-     "pjson_add_array_to_object", ["object", "jkey", "mem"]),
-    ("json_object *", "pjson_object_append_object",
-     [("json_object *", "object"), ("json_string_t *", "jkey"), ("json_mem_t *", "mem")],
-     "pjson_add_object_to_object", ["object", "jkey", "mem"]),
+    ("json_object *", "json_array_append_null", [("json_object *", "array")], "json_add_null_to_array", ["array"]),
+    ("json_object *", "json_array_append_array", [("json_object *", "array")], "json_add_array_to_array", ["array"]),
+    ("json_object *", "json_array_append_object", [("json_object *", "array")], "json_add_object_to_array", ["array"]),
+    (
+        "json_object *",
+        "json_object_append_null",
+        [("json_object *", "object"), ("json_string_t *", "jkey")],
+        "json_add_null_to_object",
+        ["object", "jkey"],
+    ),
+    (
+        "json_object *",
+        "json_object_append_array",
+        [("json_object *", "object"), ("json_string_t *", "jkey")],
+        "json_add_array_to_object",
+        ["object", "jkey"],
+    ),
+    (
+        "json_object *",
+        "json_object_append_object",
+        [("json_object *", "object"), ("json_string_t *", "jkey")],
+        "json_add_object_to_object",
+        ["object", "jkey"],
+    ),
+    (
+        "json_object *",
+        "pjson_array_append_null",
+        [("json_object *", "array"), ("json_mem_t *", "mem")],
+        "pjson_add_null_to_array",
+        ["array", "mem"],
+    ),
+    (
+        "json_object *",
+        "pjson_array_append_array",
+        [("json_object *", "array"), ("json_mem_t *", "mem")],
+        "pjson_add_array_to_array",
+        ["array", "mem"],
+    ),
+    (
+        "json_object *",
+        "pjson_array_append_object",
+        [("json_object *", "array"), ("json_mem_t *", "mem")],
+        "pjson_add_object_to_array",
+        ["array", "mem"],
+    ),
+    (
+        "json_object *",
+        "pjson_object_append_null",
+        [("json_object *", "object"), ("json_string_t *", "jkey"), ("json_mem_t *", "mem")],
+        "pjson_add_null_to_object",
+        ["object", "jkey", "mem"],
+    ),
+    (
+        "json_object *",
+        "pjson_object_append_array",
+        [("json_object *", "object"), ("json_string_t *", "jkey"), ("json_mem_t *", "mem")],
+        "pjson_add_array_to_object",
+        ["object", "jkey", "mem"],
+    ),
+    (
+        "json_object *",
+        "pjson_object_append_object",
+        [("json_object *", "object"), ("json_string_t *", "jkey"), ("json_mem_t *", "mem")],
+        "pjson_add_object_to_object",
+        ["object", "jkey", "mem"],
+    ),
     # Upstream's json_sax_print_array_null passes three arguments to a two
     # argument json_sax_print_null; the adaptation passes the key only.
-    ("int", "json_sax_print_array_null", [("json_sax_print_hd", "handle")],
-     "json_sax_print_null", ["handle", "NULL"]),
-    ("int", "json_sax_print_array_start",
-     [("json_sax_print_hd", "handle"), ("json_string_t *", "jkey")],
-     "json_sax_print_array", ["handle", "jkey", "JSON_SAX_START"]),
-    ("int", "json_sax_print_array_finish", [("json_sax_print_hd", "handle")],
-     "json_sax_print_array", ["handle", "NULL", "JSON_SAX_FINISH"]),
-    ("int", "json_sax_print_object_null",
-     [("json_sax_print_hd", "handle"), ("json_string_t *", "jkey")],
-     "json_sax_print_null", ["handle", "jkey"]),
-    ("int", "json_sax_print_object_start",
-     [("json_sax_print_hd", "handle"), ("json_string_t *", "jkey")],
-     "json_sax_print_object", ["handle", "jkey", "JSON_SAX_START"]),
-    ("int", "json_sax_print_object_finish", [("json_sax_print_hd", "handle")],
-     "json_sax_print_object", ["handle", "NULL", "JSON_SAX_FINISH"]),
+    ("int", "json_sax_print_array_null", [("json_sax_print_hd", "handle")], "json_sax_print_null", ["handle", "NULL"]),
+    (
+        "int",
+        "json_sax_print_array_start",
+        [("json_sax_print_hd", "handle"), ("json_string_t *", "jkey")],
+        "json_sax_print_array",
+        ["handle", "jkey", "JSON_SAX_START"],
+    ),
+    (
+        "int",
+        "json_sax_print_array_finish",
+        [("json_sax_print_hd", "handle")],
+        "json_sax_print_array",
+        ["handle", "NULL", "JSON_SAX_FINISH"],
+    ),
+    (
+        "int",
+        "json_sax_print_object_null",
+        [("json_sax_print_hd", "handle"), ("json_string_t *", "jkey")],
+        "json_sax_print_null",
+        ["handle", "jkey"],
+    ),
+    (
+        "int",
+        "json_sax_print_object_start",
+        [("json_sax_print_hd", "handle"), ("json_string_t *", "jkey")],
+        "json_sax_print_object",
+        ["handle", "jkey", "JSON_SAX_START"],
+    ),
+    (
+        "int",
+        "json_sax_print_object_finish",
+        [("json_sax_print_hd", "handle")],
+        "json_sax_print_object",
+        ["handle", "NULL", "JSON_SAX_FINISH"],
+    ),
 ]
 
 
@@ -107,9 +163,9 @@ def ast_dump(header: str, workdir: Path) -> list[dict]:
     tu = workdir / f"tu_{Path(header).stem}.cpp"
     tu.write_text(f'#include "{header}"\n')
     proc = subprocess.run(
-        [clangxx(), "-std=c++23", f"-I{UPSTREAM}", "-Xclang", "-ast-dump=json",
-         "-fsyntax-only", str(tu)],
-        capture_output=True, text=True,
+        [clangxx(), "-std=c++23", f"-I{UPSTREAM}", "-Xclang", "-ast-dump=json", "-fsyntax-only", str(tu)],
+        capture_output=True,
+        text=True,
     )
     if proc.returncode != 0:
         sys.stderr.write(proc.stderr)
@@ -163,6 +219,35 @@ def declare(type_name: str, name: str) -> str:
     return f"{type_name} {name}"
 
 
+RENAMED_PREFIX = "skl_ljson_header_"
+
+
+def rename_macros(inline) -> list[str]:
+    """Rename the headers' static inline functions while they are included."""
+    out = []
+    seen = set()
+    for node in inline:
+        name = node["name"]
+        if name in seen:
+            continue
+        seen.add(name)
+        out.append(f"#define {name} {RENAMED_PREFIX}{name}")
+    return out
+
+
+def unrename_macros(inline, aliases) -> list[str]:
+    out = []
+    seen = set()
+    for node in inline:
+        name = node["name"]
+        if name in seen:
+            continue
+        seen.add(name)
+        out.append(f"#undef {name}")
+    out += [f"#undef {name}" for _, name, _, _, _ in aliases]
+    return out
+
+
 def parameter_decl(decl: dict) -> str:
     name = decl.get("name") or "_arg"
     type_name = decl["type"]["qualType"]
@@ -185,8 +270,7 @@ def pointer_type(ret: str, param_types: list[str]) -> str:
 
 
 def param_types(node: dict) -> list[str]:
-    return [p["type"]["qualType"] for p in node.get("inner", [])
-            if p.get("kind") == "ParmVarDecl"]
+    return [p["type"]["qualType"] for p in node.get("inner", []) if p.get("kind") == "ParmVarDecl"]
 
 
 def collect(header: str, workdir: Path):
@@ -225,7 +309,8 @@ def macros() -> list[tuple[str, int]]:
     tu.close()
     proc = subprocess.run(
         [clangxx(), "-std=c++23", f"-I{UPSTREAM}", "-E", "-dM", tu.name],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     os.unlink(tu.name)
     if proc.returncode != 0:
@@ -243,24 +328,36 @@ def module_text(types, enumerators, external, inline) -> str:
         f"// Generated by tools/gen_exports.py from LJSON {VERSION}'s json.h and jnum.h --",
         "// do not edit by hand.",
         "//",
-        "// sukanle.mwrap.ljson -- LJSON, the JSON5 parser/printer and number<->string",
-        "// engine, as a C++23 module.  Every exported global keeps its upstream name.",
-        "// The static inline API (internal linkage, not exportable) is adapted in",
-        "// namespace sukanle::mwrap::ljson under the same names and signatures, each",
-        "// calling upstream's own inline body (src/inline.cpp).  The object-like",
-        "// macros are in sukanle.mwrap.ljson.macros, re-exported here.",
+        "// skl.mwrap.ljson -- the C interface of LJSON, the JSON5",
+        "// parser/printer and number<->string engine.  The C++ API is skl.ljson.",
+        "// Every exported global keeps its upstream name; importing this module is",
+        "// enough to call json_parse_str, jnum_dtoa, ... directly.",
+        "// The static inline API (internal linkage, not exportable) is adapted as",
+        "// global functions, each calling upstream's own inline body",
+        "// (src/mwrap_ljson.cpp).  The object-like macros are in",
+        "// skl.mwrap.ljson.macros, re-exported here.",
         "module;",
-        '#include "json.h"',
-        '#include "jnum.h"',
+        "#include <stddef.h>",
+        "#include <stdint.h>",
+        "#include <stdbool.h>",
+        "#include <string.h>",
         "",
     ]
-    # These macros alias a function; they are adapted as functions below.
-    out += [f"#undef {name}" for _, name, _, _, _ in ALIASES]
+    out += rename_macros(inline)
+    out += ['#include "json.h"', '#include "jnum.h"', ""]
+    out += unrename_macros(inline, ALIASES)
+    out += ["", "// the static inline API, adapted as global functions"]
+    for node in inline:
+        ret, params, _ = function_parts(node)
+        out.append(f"{declare(ret, node['name'])}({', '.join(params)});")
+    out += ["", "// the function-like macros that only alias a function, as functions"]
+    for ret, name, params, _, _ in ALIASES:
+        out.append(f"{declare(ret, name)}({', '.join(declare(t, n) for t, n in params)});")
     out += [
         "",
-        "export module sukanle.mwrap.ljson;",
+        "export module skl.mwrap.ljson;",
         "",
-        "export import sukanle.mwrap.ljson.macros;",
+        "export import skl.mwrap.ljson.macros;",
         "",
         f"// types ({len(types)})",
     ]
@@ -269,25 +366,13 @@ def module_text(types, enumerators, external, inline) -> str:
     out += [f"export using ::{name};" for name in enumerators]
     out += ["", f"// functions of external linkage ({len(external)})"]
     for node in external:
-        ret, params, _ = function_parts(node)
         out.append(f"export using ::{node['name']};")
-    out += [
-        "",
-        f"// the static inline API of the headers ({len(inline)}), adapted: a function",
-        "// with internal linkage is local to a translation unit and cannot be exported,",
-        "// so each keeps its upstream name and signature here and calls upstream's",
-        "// body (src/inline.cpp).",
-        "export namespace sukanle {",
-        "namespace mwrap {",
-        "namespace ljson {",
-    ]
+    out += ["", f"// adapted static inline functions ({len(inline)} + aliases), now global"]
     for node in inline:
-        ret, params, _ = function_parts(node)
-        out.append(f"{declare(ret, node['name'])}({', '.join(params)});")
-    out += ["", "// the function-like macros that only alias a function, as functions"]
-    for ret, name, params, _, _ in ALIASES:
-        out.append(f"{declare(ret, name)}({', '.join(declare(t, n) for t, n in params)});")
-    out += ["}  // namespace ljson", "}  // namespace mwrap", "}  // namespace sukanle", ""]
+        out.append(f"export using ::{node['name']};")
+    for _, name, _, _, _ in ALIASES:
+        out.append(f"export using ::{name};")
+    out.append("")
     return "\n".join(out)
 
 
@@ -297,24 +382,23 @@ def inline_text(inline) -> str:
         "// do not edit by hand.",
         "//",
         "// The adaptations of the static inline API: each calls upstream's own inline",
-        "// body, which is visible in this translation unit only.",
+        "// body, which is visible in this translation unit only.  The header's inline",
+        "// names are renamed while it is included so this file can define the same",
+        "// names globally for the module to export.",
         "module;",
-        '#include "json.h"',
-        '#include "jnum.h"',
+        "#include <stddef.h>",
+        "#include <stdint.h>",
+        "#include <stdbool.h>",
+        "#include <string.h>",
         "",
     ]
-    for _, name, _, _, _ in ALIASES:
-        out.append(f"#undef {name}")
-    out += [
-        "",
-        "module sukanle.mwrap.ljson;",
-        "",
-        "namespace sukanle::mwrap::ljson {",
-        "",
-    ]
+    out += rename_macros(inline)
+    out += ['#include "json.h"', '#include "jnum.h"', ""]
+    out += unrename_macros(inline, ALIASES)
+    out.append("")
     for node in inline:
         ret, params, args = function_parts(node)
-        call = f"::{node['name']}({', '.join(args)})"
+        call = f"{RENAMED_PREFIX}{node['name']}({', '.join(args)})"
         decl = f"{declare(ret, node['name'])}({', '.join(params)})"
         if ret == "void":
             out.append(f"{decl} {{ {call}; }}")
@@ -323,13 +407,13 @@ def inline_text(inline) -> str:
     out += ["", "// the function-like macros that only alias a function, as functions"]
     for ret, name, params, callee, args in ALIASES:
         signature = ", ".join(declare(t, n) for t, n in params)
-        call = f"::{callee}({', '.join(args)})"
+        call = f"{RENAMED_PREFIX}{callee}({', '.join(args)})"
         decl = f"{declare(ret, name)}({signature})"
         if ret == "void":
             out.append(f"{decl} {{ {call}; }}")
         else:
             out.append(f"{decl} {{ return {call}; }}")
-    out += ["", "}  // namespace sukanle::mwrap::ljson", ""]
+    out += ["", "module skl.mwrap.ljson;", ""]
     return "\n".join(out)
 
 
@@ -338,32 +422,27 @@ def macros_text(constants) -> str:
         f"// Generated by tools/gen_exports.py from LJSON {VERSION}'s json.h -- do not edit",
         "// by hand.",
         "//",
-        "// The object-like macros of json.h as constants of the same name in",
-        "// sukanle::mwrap::ljson::macros (a named module cannot export a macro).",
+        "// The object-like macros of json.h as global constants of the same name",
+        "// (a named module cannot export a macro).",
         "module;",
         '#include "json.h"',
         "",
-        "namespace sukanle_mwrap_ljson_capture {",
+        "namespace skl_ljson_capture {",
     ]
     for name, value in constants:
         out.append(f"inline constexpr int value_{name} = {name};")
-    out.append("}  // namespace sukanle_mwrap_ljson_capture")
+    out.append("}  // namespace skl_ljson_capture")
     out.append("")
     for name, _ in constants:
         out.append(f"#undef {name}")
     out += [
         "",
-        "export module sukanle.mwrap.ljson.macros;",
+        "export module skl.mwrap.ljson.macros;",
         "",
-        "export namespace sukanle {",
-        "namespace mwrap {",
-        "namespace ljson {",
-        "namespace macros {",
     ]
     for name, _ in constants:
-        out.append(f"inline constexpr int {name} = sukanle_mwrap_ljson_capture::value_{name};")
-    out += ["}  // namespace macros", "}  // namespace ljson", "}  // namespace mwrap",
-            "}  // namespace sukanle", ""]
+        out.append(f"export inline constexpr int {name} = skl_ljson_capture::value_{name};")
+    out.append("")
     return "\n".join(out)
 
 
@@ -378,9 +457,7 @@ def link_test_text(external, inline) -> str:
         "#include <cstddef>",
         "#include <cstdint>",
         "",
-        "import sukanle.mwrap.ljson;",
-        "",
-        "namespace ljson = sukanle::mwrap::ljson;",
+        "import skl.mwrap.ljson;",
         "",
         "int main() {",
     ]
@@ -391,18 +468,19 @@ def link_test_text(external, inline) -> str:
     for node in inline:
         ret = return_type(node)
         types = param_types(node)
-        out.append(f"    (void)static_cast<{pointer_type(ret, types)}>(&ljson::{node['name']});")
+        out.append(f"    (void)static_cast<{pointer_type(ret, types)}>(&::{node['name']});")
     for ret, name, params, _, _ in ALIASES:
         types = [t for t, _ in params]
-        out.append(f"    (void)static_cast<{pointer_type(ret, types)}>(&ljson::{name});")
+        out.append(f"    (void)static_cast<{pointer_type(ret, types)}>(&::{name});")
     out += ["    return 0;", "}", ""]
     return "\n".join(out)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true",
-                        help="fail if the committed units differ from the generated ones")
+    parser.add_argument(
+        "--check", action="store_true", help="fail if the committed units differ from the generated ones"
+    )
     args = parser.parse_args()
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -416,10 +494,10 @@ def main() -> int:
             inline += i
 
     files = {
-        SRC / "ljson.cppm": module_text(types, enumerators, external, inline),
-        SRC / "inline.cpp": inline_text(inline),
-        SRC / "macros.cppm": macros_text(macros()),
-        ROOT / "tests" / "surface_link_test.cpp": link_test_text(external, inline),
+        MODULES / "mwrap_ljson.cppm": module_text(types, enumerators, external, inline),
+        SRC / "mwrap_ljson.cpp": inline_text(inline),
+        MODULES / "macros.cppm": macros_text(macros()),
+        PACKAGE / "tests" / "surface_link_test.cpp": link_test_text(external, inline),
     }
 
     if args.check:
@@ -433,9 +511,11 @@ def main() -> int:
                 print(f"stale: {path.relative_to(ROOT)}", file=sys.stderr)
             print("run python3 tools/gen_exports.py", file=sys.stderr)
             return 1
-        print(f"surface: {len(types)} types, {len(enumerators)} enumerators, "
-              f"{len(external)} functions, {len(inline)} static inline functions, "
-              f"{len(ALIASES)} macro aliases")
+        print(
+            f"surface: {len(types)} types, {len(enumerators)} enumerators, "
+            f"{len(external)} functions, {len(inline)} static inline functions, "
+            f"{len(ALIASES)} macro aliases"
+        )
         return 0
 
     for path, text in files.items():

@@ -1,0 +1,4 @@
+[template]
+description = "Parse and print a JSON5 document with import skl.ljson (C++ API)"
+default = true
+post_message = "Run `mcpp run`."

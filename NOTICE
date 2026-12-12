@@ -1,4 +1,4 @@
-LJSON-m: LJSON as a C++23 module
+LJSON: LJSON as a C++23 module
 Copyright (c) 2026 Sukanle and contributors
 
 The wrapper contributions are licensed under the Apache License, Version 2.0.
