@@ -1,0 +1,47 @@
+// {{project.name}}: LJSON through import sukanle.mwrap.ljson.  The external
+// API keeps its upstream names; the static inline API keeps them in
+// sukanle::mwrap::ljson.
+import std;
+import sukanle.mwrap.ljson;
+
+namespace ljson = sukanle::mwrap::ljson;
+
+int main() {
+    // A JSON5 document: an unquoted-looking layout, a trailing comma and a hex
+    // number.  The buffer is writable because the parser may rewrite it.
+    char text[] = R"({
+        "name": "LJSON",
+        "version": "5.0.6",
+        "tags": ["json5", "fast", "streaming",],
+        "mask": 0xCAFE,
+    })";
+
+    json_object* root = ljson::json_parse_str(text, std::strlen(text));
+    if (!root) {
+        std::println("parse failed");
+        return 1;
+    }
+
+    json_object* name = json_get_object_item(root, "name", nullptr);
+    json_object* version = json_get_object_item(root, "version", nullptr);
+    json_object* mask = json_get_object_item(root, "mask", nullptr);
+    std::println("{} {} (mask {:#x})",
+                 name ? name->value.vstr : "?",
+                 version ? version->value.vstr : "?",
+                 ljson::json_get_hex_value(mask));
+
+    json_items_t items{};
+    json_object* tags = json_get_object_item(root, "tags", nullptr);
+    if (tags && json_get_items(tags, &items) == 0) {
+        for (std::size_t i = 0; i < items.count; ++i) {
+            std::println("tag {}: {}", i, items.items[i].json->value.vstr);
+        }
+        json_free_items(&items);
+    }
+
+    std::size_t length = 0;
+    char* compact = ljson::json_print_unformat(root, json_item_total_get(root), &length, nullptr);
+    std::println("{}", compact ? compact : "(print failed)");
+    json_memory_free(compact);
+    json_del_object(root);
+}

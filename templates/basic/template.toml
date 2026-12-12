@@ -1,0 +1,4 @@
+[template]
+description  = "Parse and print a JSON5 document with import sukanle.mwrap.ljson"
+default      = true
+post_message = "Run `mcpp run`."

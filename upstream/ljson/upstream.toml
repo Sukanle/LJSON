@@ -1,0 +1,55 @@
+# Where this wrapper's vendored LJSON comes from.  The files are byte for byte
+# the upstream ones at the commit below; tools/gen_exports.py reads the two
+# public headers and tools/gen_exports.py --check is the audit.
+name     = "LJSON"
+version  = "5.0.6"
+license  = "MIT"
+source   = "https://github.com/Sukanle/LJSON"
+commit   = "d2f329c504e01f44e3c2b127db25e8440d4bb5e7"
+date     = "2026-11-09"
+provider = "vendored"
+
+[[file]]
+path   = "src/json.c"
+source = "https://github.com/Sukanle/LJSON/blob/d2f329c504e01f44e3c2b127db25e8440d4bb5e7/src/json.c"
+sha256 = "dc68ebc04de54ddfb10bc01603f949430a02fd553ab602b368da09d887c17e68"
+
+[[file]]
+path   = "src/json.h"
+source = "https://github.com/Sukanle/LJSON/blob/d2f329c504e01f44e3c2b127db25e8440d4bb5e7/src/json.h"
+sha256 = "72df964cce0c8fb0d1b6d4215f7fa8bb75ad3c2e78c818737fa8d012ab69cadb"
+
+[[file]]
+path   = "src/jnum.c"
+source = "https://github.com/Sukanle/LJSON/blob/d2f329c504e01f44e3c2b127db25e8440d4bb5e7/src/jnum.c"
+sha256 = "75d7f823d8b945451275041a93114e4437988281c16593f54be70b69490a3c7f"
+
+[[file]]
+path   = "src/jnum.h"
+source = "https://github.com/Sukanle/LJSON/blob/d2f329c504e01f44e3c2b127db25e8440d4bb5e7/src/jnum.h"
+sha256 = "98319cea9d65205d6e398a3ab1102a31e2121fb6dd6126d92a8db533941fd3ea"
+
+[[file]]
+path   = "src/grisu2.c"
+source = "https://github.com/Sukanle/LJSON/blob/d2f329c504e01f44e3c2b127db25e8440d4bb5e7/src/grisu2.c"
+sha256 = "775c178fb518156a2b9e8950dd3c037974bee8d61d55da7f34b6cd31232a3603"
+
+[[file]]
+path   = "src/dragonbox.c"
+source = "https://github.com/Sukanle/LJSON/blob/d2f329c504e01f44e3c2b127db25e8440d4bb5e7/src/dragonbox.c"
+sha256 = "b9ae51d4bd7e2c3e395349c49f04698395fba81a4fa0762c5dc0fa9e7be03e01"
+
+[[document]]
+path   = "LICENSE"
+source = "https://github.com/Sukanle/LJSON/blob/d2f329c504e01f44e3c2b127db25e8440d4bb5e7/LICENSE"
+sha256 = "e09d2fac58e0eabdab456f9db3ab4f456374dd881054604d029c92aa66049cfa"
+
+[[document]]
+path   = "README.md"
+source = "https://github.com/Sukanle/LJSON/blob/d2f329c504e01f44e3c2b127db25e8440d4bb5e7/README.md"
+sha256 = "467b48da67a6a58584140cd4b70e5f95ca914bf8fa73d3a67d757e6b736354a2"
+
+[[document]]
+path   = "README_zh-cn.md"
+source = "https://github.com/Sukanle/LJSON/blob/d2f329c504e01f44e3c2b127db25e8440d4bb5e7/README_zh-cn.md"
+sha256 = "dc488f21d9de2ffefbcfa69a9839b6ae76e701397f5dba9e441f75fc06ad868d"
