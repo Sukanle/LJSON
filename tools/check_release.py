@@ -100,6 +100,22 @@ def main() -> int:
             if needle not in text:
                 fail(f"{language} does not mention {needle}")
 
+    # The dependency snippet has to name a tag that actually exists. The
+    # repository tags releases v<version>, so reject a stale or invented name.
+    expected_tag = f"v{version}"
+    for doc in (
+        ROOT / "README.md",
+        ROOT / "README.zh.md",
+        PACKAGE_DIR / "README.md",
+        PACKAGE_DIR / "docs" / "skill.md",
+    ):
+        tags = re.findall(r'tag\s*=\s*"([^"]+)"', doc.read_text())
+        if not tags:
+            fail(f"{doc.relative_to(ROOT)} does not show the git tag")
+        for tag in tags:
+            if tag != expected_tag:
+                fail(f"{doc.relative_to(ROOT)} uses git tag {tag!r}, expected {expected_tag!r}")
+
     print(
         f"records: {IDENTITY} {version} over LJSON {upstream['version']} "
         f"({len(upstream.get('file', []))} source files, {len(upstream.get('document', []))} documents)"

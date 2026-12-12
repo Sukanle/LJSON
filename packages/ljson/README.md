@@ -10,7 +10,7 @@ This is the `packages/ljson` member of the LJSON mcpp workspace. The package exp
 
 ```toml
 [dependencies]
-skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "mwrap-5.0.6" }
+skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.6" }
 ```
 
 ```cpp

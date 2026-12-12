@@ -20,7 +20,7 @@ C 接口保留上游名称。具有外部链接的函数——`json_parse_common
 
 ```toml
 [dependencies]
-skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "mwrap-5.0.6" }
+skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.6" }
 ```
 
 ```cpp

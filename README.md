@@ -20,7 +20,7 @@ The C interface keeps the upstream names. Functions with external linkage — `j
 
 ```toml
 [dependencies]
-skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "mwrap-5.0.6" }
+skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.6" }
 ```
 
 ```cpp

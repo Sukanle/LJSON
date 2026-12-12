@@ -16,7 +16,7 @@ Dependency:
 ```toml
 skl.ljson = { version = "5.0.6" }
 # or before the index entry exists:
-skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "mwrap-5.0.6" }
+skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.6" }
 ```
 
 ## C++ API
