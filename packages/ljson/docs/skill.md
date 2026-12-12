@@ -42,10 +42,11 @@ int main() {
 }
 ```
 
-- `Document` owns a tree: `parse`, `parse_file`, `make_null/array/object`, `root`, `to_string`, `write_file`, `size`, `reset`. It is move-only and its destructor frees the tree. A parse failure is `std::nullopt`; no exception is thrown for JSON syntax.
+- `Document` owns a tree: `parse`, `parse_file`, `make_null/array/object`, `root`, `to_string`, `write_file`, `size`, `reset`. It is move-only and its destructor frees the tree. Parsing returns `ParseResult<Document>` (`std::expected<Document, ParseError>`); no exception is thrown for JSON syntax.
+- `ParseError` reports `kind()` (`InvalidJson`, `IoError`, `OutOfMemory`, `Unknown`), `offset()` and `message()`. The C parser currently gives no position or diagnostic, so those stay empty until the C layer carries them.
 - `Value` is a non-owning view: `type`, `is_*`, `size`, `as_bool/int/uint/ long/ulong/double/string/binary`, `find`, `at`, `operator[]`, `contains`, `items`, `keys`, `to_string`, `append_*`, `set_*`, `erase`, `clear`. It is invalid once its owner dies.
-- `Pool` owns a `json_mem_t` and is move-only: `parse`, `parse_file`, `parse_reuse`, `refresh`, `memory_usage`. Documents returned by a Pool keep the pool alive; `refresh()` is only safe while no such document is in use.
-- SAX: `parse_sax(text, callback)` and `parse_sax_file(path, callback)` take `std::function<bool(const SaxEvent&)>`; returning false stops parsing. Views in a `SaxEvent` are valid only for the callback.
+- `Pool` owns a `json_mem_t` and is move-only: `parse`, `parse_file`, `parse_reuse`, `refresh`, `memory_usage`. Parsing returns `ParseResult<Document>`. Documents returned by a Pool keep the pool alive; `refresh()` is only safe while no such document is in use.
+- SAX: `parse_sax(text, callback)` and `parse_sax_file(path, callback)` take `std::function<bool(const SaxEvent&)>` and return `ParseResult<void>`; returning false stops parsing. Views in a `SaxEvent` are valid only for the callback.
 - `jnum`: `parse_number`, `format_int`, `format_long`, `format_hex`, `format_double`.
 
 C++ parse modes: `Document::parse` is mode 1 (malloc, copies strings), `Document::parse_file` is mode 4, `Pool::parse` is mode 2, `Pool::parse_file` is mode 5, and `Pool::parse_reuse` is mode 3 (the buffer is moved into the document). SAX is mode 6/7.

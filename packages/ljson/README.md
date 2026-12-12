@@ -46,7 +46,7 @@ int main() {
 }
 ```
 
-- C++ interface: [`modules/ljson.cppm`](modules/ljson.cppm) and [`src/ljson.cpp`](src/ljson.cpp).
+- C++ interface: [`modules/ljson.cppm`](modules/ljson.cppm) and [`src/ljson.cpp`](src/ljson.cpp). Parsing returns `ParseResult<T>` (`std::expected<T, ParseError>`), with `ParseErrorKind::InvalidJson`/`IoError` now and `offset`/`message` reserved for richer C diagnostics.
 - C interface: [`modules/mwrap_ljson.cppm`](modules/mwrap_ljson.cppm) and [`src/mwrap_ljson.cpp`](src/mwrap_ljson.cpp); the object-like macro constants are in [`modules/macros.cppm`](modules/macros.cppm).
 - The author's usage sheet, including modes and features, is [`docs/skill.md`](docs/skill.md).
 - Public headers: [`include/ljson/`](include/ljson/).

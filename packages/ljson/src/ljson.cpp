@@ -141,6 +141,23 @@ std::optional<std::string> print_tree(json_object *root, bool pretty) {
     return out;
 }
 
+ParseError invalid_json_error() { return ParseError(ParseErrorKind::InvalidJson, "invalid JSON"); }
+
+ParseError io_error(const std::filesystem::path &path) {
+    return ParseError(ParseErrorKind::IoError, "cannot read " + path.string());
+}
+
+ParseError pool_unavailable_error() {
+    return ParseError(ParseErrorKind::Unknown, "the memory pool is no longer available");
+}
+
+// The C parser does not say whether a failure was syntax or I/O, so a file is
+// probed once before the streaming call to at least report an unreadable path.
+bool readable_file(const std::filesystem::path &path) {
+    std::ifstream stream(path, std::ios::binary);
+    return stream.good();
+}
+
 }   // namespace
 // ---------------------------------------------------------------- Document
 
@@ -189,17 +206,18 @@ size_t Document::size() const noexcept {
     return total < 0 ? 0 : static_cast<size_t>(total);
 }
 
-std::optional<Document> Document::parse(std::string_view text) {
+ParseResult<Document> Document::parse(std::string_view text) {
     std::string buffer(text);
     json_object *root = json_parse_str(buffer.data(), buffer.size());
-    if (root == nullptr) return std::nullopt;
+    if (root == nullptr) return std::unexpected(invalid_json_error());
     return Document(root, {}, true);
 }
 
-std::optional<Document> Document::parse_file(const std::filesystem::path &path) {
+ParseResult<Document> Document::parse_file(const std::filesystem::path &path) {
+    if (!readable_file(path)) return std::unexpected(io_error(path));
     const std::string name = path.string();
     json_object *root = json_parse_file(name.c_str());
-    if (root == nullptr) return std::nullopt;
+    if (root == nullptr) return std::unexpected(invalid_json_error());
     return Document(root, {}, true);
 }
 
@@ -234,27 +252,28 @@ Pool::~Pool() = default;
 Pool::Pool(Pool &&other) noexcept = default;
 Pool &Pool::operator=(Pool &&other) noexcept = default;
 
-std::optional<Document> Pool::parse(std::string_view text) {
-    if (!_state) return std::nullopt;
+ParseResult<Document> Pool::parse(std::string_view text) {
+    if (!_state) return std::unexpected(pool_unavailable_error());
     std::string buffer(text);
     json_object *root = json_fast_parse_str(buffer.data(), buffer.size(), &_state->mem);
-    if (root == nullptr) return std::nullopt;
+    if (root == nullptr) return std::unexpected(invalid_json_error());
     return Document(root, _state, false);
 }
 
-std::optional<Document> Pool::parse_file(const std::filesystem::path &path) {
-    if (!_state) return std::nullopt;
+ParseResult<Document> Pool::parse_file(const std::filesystem::path &path) {
+    if (!_state) return std::unexpected(pool_unavailable_error());
+    if (!readable_file(path)) return std::unexpected(io_error(path));
     const std::string name = path.string();
     json_object *root = json_fast_parse_file(name.c_str(), &_state->mem);
-    if (root == nullptr) return std::nullopt;
+    if (root == nullptr) return std::unexpected(invalid_json_error());
     return Document(root, _state, false);
 }
 
-std::optional<Document> Pool::parse_reuse(std::string text) {
-    if (!_state) return std::nullopt;
+ParseResult<Document> Pool::parse_reuse(std::string text) {
+    if (!_state) return std::unexpected(pool_unavailable_error());
     auto buffer = std::make_shared<std::string>(std::move(text));
     json_object *root = json_reuse_parse_str(buffer->data(), buffer->size(), &_state->mem);
-    if (root == nullptr) return std::nullopt;
+    if (root == nullptr) return std::unexpected(invalid_json_error());
 
     struct Keepalive {
         std::shared_ptr<State> pool;
@@ -588,12 +607,14 @@ bool run_sax(char *text, size_t length, const SaxCallback &callback) {
 
 }   // namespace
 
-bool parse_sax(std::string_view text, const SaxCallback &callback) {
+ParseResult<void> parse_sax(std::string_view text, const SaxCallback &callback) {
     std::string buffer(text);
-    return run_sax(buffer.data(), buffer.size(), callback);
+    if (!run_sax(buffer.data(), buffer.size(), callback)) return std::unexpected(invalid_json_error());
+    return {};
 }
 
-bool parse_sax_file(const std::filesystem::path &path, const SaxCallback &callback) {
+ParseResult<void> parse_sax_file(const std::filesystem::path &path, const SaxCallback &callback) {
+    if (!readable_file(path)) return std::unexpected(io_error(path));
     SaxState state{&callback, {}};
     SaxState *previous = g_sax_state;
     g_sax_state = &state;
@@ -601,7 +622,8 @@ bool parse_sax_file(const std::filesystem::path &path, const SaxCallback &callba
     const int result = json_sax_parse_file(name.c_str(), &sax_callback);
     g_sax_state = previous;
     if (state.error) std::rethrow_exception(state.error);
-    return result == 0;
+    if (result != 0) return std::unexpected(invalid_json_error());
+    return {};
 }
 
 // --------------------------------------------------------------------- jnum

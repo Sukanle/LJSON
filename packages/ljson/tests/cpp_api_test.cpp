@@ -36,6 +36,15 @@ int main() {
     expect(ids.at(3) == std::nullopt, "array bounds");
     expect(root["name"].is_string() && root["pi"].is_number(), "type checks");
 
+    auto invalid = Document::parse(R"({"unterminated": )");
+    expect(!invalid, "invalid JSON fails");
+    expect(invalid.error().kind() == ParseErrorKind::InvalidJson, "invalid JSON kind");
+    expect(!invalid.error().message().empty(), "invalid JSON message");
+
+    auto missing = Document::parse_file("ljson-m-file-that-does-not-exist.json");
+    expect(!missing, "missing file fails");
+    expect(missing.error().kind() == ParseErrorKind::IoError, "missing file kind");
+
     auto keys = root.keys();
     expect(keys.size() == 5 && keys.front() == "name", "object keys");
     auto items = ids.items();
@@ -100,8 +109,9 @@ int main() {
     std::optional<Document> pooled;
     {
         Pool pool;
-        pooled = pool.parse(R"({"pool":[1,2],"text":"yes"})");
-        expect(pooled.has_value(), "pool parse");
+        auto result = pool.parse(R"({"pool":[1,2],"text":"yes"})");
+        expect(result.has_value(), "pool parse");
+        if (result) pooled = std::move(*result);
         expect(pool.memory_usage() > 0, "pool memory");
         auto reused = pool.parse_reuse(std::string(R"({"reuse":{"a":1}})"));
         expect(reused.has_value(), "pool reuse parse");
@@ -114,7 +124,7 @@ int main() {
     int events = 0;
     bool saw_name = false;
     bool saw_object_end = false;
-    const bool sax_ok = parse_sax(R"({"name":"LJSON","list":[1,2]})", [&](const SaxEvent &event) {
+    const auto sax_ok = parse_sax(R"({"name":"LJSON","list":[1,2]})", [&](const SaxEvent &event) {
         ++events;
         if (!event.end && event.type == Type::String && event.key == "name" && event.string_value == "LJSON") {
             saw_name = true;
@@ -122,7 +132,7 @@ int main() {
         if (event.end && event.type == Type::Object) saw_object_end = true;
         return true;
     });
-    expect(sax_ok, "parse_sax");
+    expect(sax_ok.has_value(), "parse_sax");
     expect(events > 0 && saw_name, "sax string event");
     expect(saw_object_end, "sax object end");
 

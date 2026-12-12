@@ -49,10 +49,11 @@ The package is not in mcpp-index yet, so it is used by repository and release ta
 
 ## C++ API
 
-- `Document`: RAII owner. `parse`, `parse_file`, `make_null/array/object`, `root`, `to_string`, `write_file`, move-only.
+- `Document`: RAII owner. `parse`/`parse_file` return `ParseResult<Document>` (`std::expected<Document, ParseError>`); also `make_null/array/object`, `root`, `to_string`, `write_file`, move-only.
+- `ParseError`: `kind()` (`InvalidJson`, `IoError`, `OutOfMemory`, `Unknown`), `offset()` and `message()`; the latter two are reserved until the C parser reports them.
 - `Value`: type checks, typed `as_*` getters returning `std::optional`, `find`/`at`/`operator[]`, `items`, `keys`, and mutation through `append_*`, `set_*`, `erase`, `clear`.
-- `Pool`: RAII `json_mem_t`; `parse`, `parse_file`, `parse_reuse`, `refresh`, `memory_usage`. Documents keep the pool alive.
-- SAX: `parse_sax` and `parse_sax_file` take `std::function<bool(const SaxEvent&)>`.
+- `Pool`: RAII `json_mem_t`; `parse`, `parse_file`, `parse_reuse` return `ParseResult<Document>`; `refresh`, `memory_usage`. Documents keep the pool alive.
+- SAX: `parse_sax` and `parse_sax_file` take `std::function<bool(const SaxEvent&)>` and return `ParseResult<void>`.
 - `jnum`: `parse_number`, `format_int`, `format_long`, `format_hex`, `format_double`.
 
 ## C interface map
@@ -124,7 +125,7 @@ python3 tools/test_template.py         # render, build and run packages/ljson/te
 
 ## Known upstream behavior
 
-LJSON 5.0.6 can abort while freeing a partially built tree on some malformed inputs, for example an unquoted key while `json5-special-quotes` is off. This is the vendored upstream's parse-error path, not a module change. Validate untrusted input, or turn on `json5-full` where those forms are intended to be valid; valid documents, and the malformed forms tested here, return `nullptr` from the C interface and an invalid/`nullopt` document from the C++ API.
+LJSON 5.0.6 can abort while freeing a partially built tree on some malformed inputs, for example an unquoted key while `json5-special-quotes` is off. This is the vendored upstream's parse-error path, not a module change. Validate untrusted input, or turn on `json5-full` where those forms are intended to be valid; valid documents, and the malformed forms tested here, return `nullptr` from the C interface and a `ParseError` from the C++ API.
 
 ## Version
 

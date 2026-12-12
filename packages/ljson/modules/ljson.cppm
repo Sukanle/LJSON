@@ -29,6 +29,46 @@ enum class Type : uint8_t {
 class Document;
 class Pool;
 
+// Why a parse failed.  The current C parser reports failure as a null pointer
+// only; the finer kinds and the error location are reserved for the day the C
+// layer carries them.
+enum class ParseErrorKind : uint8_t {
+    InvalidJson = 0,
+    IoError = 1,
+    OutOfMemory = 2,
+    Unknown = 3,
+};
+
+class ParseError {
+public:
+    ParseError() noexcept = default;
+    explicit ParseError(ParseErrorKind kind) noexcept
+        : _kind(kind) {}
+    ParseError(ParseErrorKind kind, std::string message)
+        : _kind(kind)
+        , _message(std::move(message)) {}
+    ParseError(ParseErrorKind kind, size_t offset, std::string message)
+        : _kind(kind)
+        , _offset(offset)
+        , _message(std::move(message)) {}
+
+    [[nodiscard]] ParseErrorKind kind() const noexcept { return _kind; }
+    // Empty until the C parser reports a source position.
+    [[nodiscard]] std::optional<size_t> offset() const noexcept { return _offset; }
+    // Empty until the C parser reports a diagnostic.
+    [[nodiscard]] std::string_view message() const noexcept { return _message; }
+
+private:
+    ParseErrorKind _kind = ParseErrorKind::InvalidJson;
+    std::optional<size_t> _offset;
+    std::string _message;
+};
+
+// The result of a parse: a value, or a ParseError.  Kept as an alias so the
+// error type can stay stable while the C layer gains detail.
+template<typename T>
+using ParseResult = std::expected<T, ParseError>;
+
 // A non-owning view of one json_object.  A Value is valid while its owner
 // (a Document or a Pool) is alive.  Copying a Value copies the view, not the
 // JSON tree.
@@ -120,8 +160,8 @@ private:
     void *_raw = nullptr;
 };
 
-// An owning DOM tree.  Parse failures and allocation failures yield an invalid
-// Document; no exception is thrown for JSON syntax.
+// An owning DOM tree.  Parse failures are reported as ParseError by the static
+// parse functions; no exception is thrown for JSON syntax.
 class Document {
 public:
     Document() noexcept = default;
@@ -138,8 +178,8 @@ public:
     [[nodiscard]] size_t size() const noexcept;
 
     // Malloc-backed modes: plain string (mode 1) and streaming file (mode 4).
-    [[nodiscard]] static std::optional<Document> parse(std::string_view text);
-    [[nodiscard]] static std::optional<Document> parse_file(const std::filesystem::path &path);
+    [[nodiscard]] static ParseResult<Document> parse(std::string_view text);
+    [[nodiscard]] static ParseResult<Document> parse_file(const std::filesystem::path &path);
 
     // Empty roots allocated by the same malloc-backed path.
     [[nodiscard]] static Document make_null();
@@ -173,12 +213,12 @@ public:
     Pool &operator=(const Pool &) = delete;
 
     // Mode 2: pool-backed DOM from a string (strings are copied).
-    [[nodiscard]] std::optional<Document> parse(std::string_view text);
+    [[nodiscard]] ParseResult<Document> parse(std::string_view text);
     // Mode 5: pool-backed DOM from a file (streaming).
-    [[nodiscard]] std::optional<Document> parse_file(const std::filesystem::path &path);
+    [[nodiscard]] ParseResult<Document> parse_file(const std::filesystem::path &path);
     // Mode 3: pool-backed DOM that reuses the buffer in place.  The buffer is
     // moved into the returned document's keepalive.
-    [[nodiscard]] std::optional<Document> parse_reuse(std::string text);
+    [[nodiscard]] ParseResult<Document> parse_reuse(std::string text);
 
     void refresh() noexcept;
     [[nodiscard]] size_t memory_usage() const noexcept;
@@ -205,8 +245,8 @@ struct SaxEvent {
 // Return false to stop parsing.  The callback is invoked for every event.
 using SaxCallback = std::function<bool(const SaxEvent &)>;
 
-[[nodiscard]] bool parse_sax(std::string_view text, const SaxCallback &callback);
-[[nodiscard]] bool parse_sax_file(const std::filesystem::path &path, const SaxCallback &callback);
+[[nodiscard]] ParseResult<void> parse_sax(std::string_view text, const SaxCallback &callback);
+[[nodiscard]] ParseResult<void> parse_sax_file(const std::filesystem::path &path, const SaxCallback &callback);
 
 // The jnum number engine.
 struct Number {

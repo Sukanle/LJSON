@@ -49,10 +49,11 @@ int main() {
 
 ## C++ API
 
-- `Document`：RAII owner。`parse`、`parse_file`、`make_null/array/object`、`root`、`to_string`、`write_file`，仅可移动。
+- `Document`：RAII owner。`parse`/`parse_file` 返回 `ParseResult<Document>` （`std::expected<Document, ParseError>`）；另有 `make_null/array/object`、`root`、`to_string`、`write_file`，仅可移动。
+- `ParseError`：`kind()`（`InvalidJson`、`IoError`、`OutOfMemory`、`Unknown`）、`offset()` 与 `message()`；后两者在 C 解析器能提供前保持为空/预留。
 - `Value`：类型检查、返回 `std::optional` 的 `as_*` getter、`find`/`at`/`operator[]`、`items`、`keys`，以及 `append_*`、`set_*`、`erase`、`clear` 变更接口。
-- `Pool`：RAII `json_mem_t`；`parse`、`parse_file`、`parse_reuse`、`refresh`、`memory_usage`。由它产出的 Document 会保持 Pool 存活。
-- SAX：`parse_sax`、`parse_sax_file` 接收 `std::function<bool(const SaxEvent&)>`。
+- `Pool`：RAII `json_mem_t`；`parse`、`parse_file`、`parse_reuse` 返回 `ParseResult<Document>`；`refresh`、`memory_usage`。由它产出的 Document 会保持 Pool 存活。
+- SAX：`parse_sax`、`parse_sax_file` 接收 `std::function<bool(const SaxEvent&)>`，返回 `ParseResult<void>`。
 - `jnum`：`parse_number`、`format_int`、`format_long`、`format_hex`、`format_double`。
 
 ## C 接口映射
@@ -124,7 +125,7 @@ python3 tools/test_template.py         # 渲染、构建并运行 packages/ljson
 
 ## 已知上游行为
 
-LJSON 5.0.6 对部分非法输入在释放半成品树时可能 abort，例如在 `json5-special-quotes` 关闭时使用未加引号的 key。这是 vendored 上游的解析错误路径，不是模块改动。处理不可信输入时请先校验，或按需打开 `json5-full`；合法文档以及测试覆盖的非法形式会正常返回 `nullptr`（C 接口）或无效/`nullopt` 文档（C++ API）。
+LJSON 5.0.6 对部分非法输入在释放半成品树时可能 abort，例如在 `json5-special-quotes` 关闭时使用未加引号的 key。这是 vendored 上游的解析错误路径，不是模块改动。处理不可信输入时请先校验，或按需打开 `json5-full`；合法文档以及测试覆盖的非法形式不会触发该问题，C 接口返回 `nullptr`，C++ API 返回 `ParseError`。
 
 ## 版本
 
