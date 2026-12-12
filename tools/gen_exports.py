@@ -29,13 +29,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = ROOT / "upstream" / "ljson" / "src"
 SRC = ROOT / "src"
 HEADERS = ("json.h", "jnum.h")
-VERSION = "5.0.6"
+VERSION = tomllib.loads((ROOT / "mcpp.toml").read_text())["package"]["version"]
 
 # Function-like macros of the headers that stay macros in C++ and only alias a
 # function.  They are adapted next to the `static inline` functions so that a
