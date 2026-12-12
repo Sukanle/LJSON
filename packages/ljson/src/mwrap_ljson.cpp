@@ -150,11 +150,13 @@ module;
 #define json_sax_parse_str skl_ljson_header_json_sax_parse_str
 #define json_sax_parse_file skl_ljson_header_json_sax_parse_file
 #define jnum_parse skl_ljson_header_jnum_parse
+#if !defined(_MSC_VER)
 #define jnum_atoi skl_ljson_header_jnum_atoi
 #define jnum_atol skl_ljson_header_jnum_atol
 #define jnum_atoh skl_ljson_header_jnum_atoh
 #define jnum_atolh skl_ljson_header_jnum_atolh
 #define jnum_atod skl_ljson_header_jnum_atod
+#endif
 #include "json.h"
 #include "jnum.h"
 
@@ -535,11 +537,21 @@ int json_sax_print_object_item(json_sax_print_hd handle, json_string_t *jkey, js
 int json_sax_parse_str(char *str, size_t str_len, json_sax_cb_t cb) { return skl_ljson_header_json_sax_parse_str(str, str_len, cb); }
 int json_sax_parse_file(const char *path, json_sax_cb_t cb) { return skl_ljson_header_json_sax_parse_file(path, cb); }
 int jnum_parse(const char *str, jnum_type_t *type, jnum_value_t *value) { return skl_ljson_header_jnum_parse(str, type, value); }
+#if !defined(_MSC_VER)
 int32_t jnum_atoi(const char *str) { return skl_ljson_header_jnum_atoi(str); }
+#endif
+#if !defined(_MSC_VER)
 int64_t jnum_atol(const char *str) { return skl_ljson_header_jnum_atol(str); }
+#endif
+#if !defined(_MSC_VER)
 uint32_t jnum_atoh(const char *str) { return skl_ljson_header_jnum_atoh(str); }
+#endif
+#if !defined(_MSC_VER)
 uint64_t jnum_atolh(const char *str) { return skl_ljson_header_jnum_atolh(str); }
+#endif
+#if !defined(_MSC_VER)
 double jnum_atod(const char *str) { return skl_ljson_header_jnum_atod(str); }
+#endif
 
 // the function-like macros that only alias a function, as functions
 json_object *json_array_append_null(json_object *array) { return skl_ljson_header_json_add_null_to_array(array); }

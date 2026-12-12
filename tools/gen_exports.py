@@ -221,17 +221,32 @@ def declare(type_name: str, name: str) -> str:
 
 RENAMED_PREFIX = "skl_ljson_header_"
 
+# jnum.h declares these as external functions under _MSC_VER and as static
+# inline functions elsewhere.  A renamed declaration under MSVC would refer to
+# a definition that does not exist, so only the inline form is renamed and
+# wrapped; on MSVC the header's external declaration is exported directly.
+MSVC_EXTERNAL = {"jnum_atoi", "jnum_atol", "jnum_atoh", "jnum_atolh", "jnum_atod"}
+
+
+def is_msvc_external(name: str) -> bool:
+    return name in MSVC_EXTERNAL
+
 
 def rename_macros(inline) -> list[str]:
     """Rename the headers' static inline functions while they are included."""
-    out = []
+    normal: list[str] = []
+    conditional: list[str] = []
     seen = set()
     for node in inline:
         name = node["name"]
         if name in seen:
             continue
         seen.add(name)
-        out.append(f"#define {name} {RENAMED_PREFIX}{name}")
+        target = conditional if is_msvc_external(name) else normal
+        target.append(f"#define {name} {RENAMED_PREFIX}{name}")
+    out = normal
+    if conditional:
+        out += ["#if !defined(_MSC_VER)"] + conditional + ["#endif"]
     return out
 
 
@@ -349,7 +364,12 @@ def module_text(types, enumerators, external, inline) -> str:
     out += ["", "// the static inline API, adapted as global functions"]
     for node in inline:
         ret, params, _ = function_parts(node)
+        guard = is_msvc_external(node["name"])
+        if guard:
+            out.append("#if !defined(_MSC_VER)")
         out.append(f"{declare(ret, node['name'])}({', '.join(params)});")
+        if guard:
+            out.append("#endif")
     out += ["", "// the function-like macros that only alias a function, as functions"]
     for ret, name, params, _, _ in ALIASES:
         out.append(f"{declare(ret, name)}({', '.join(declare(t, n) for t, n in params)});")
@@ -400,10 +420,15 @@ def inline_text(inline) -> str:
         ret, params, args = function_parts(node)
         call = f"{RENAMED_PREFIX}{node['name']}({', '.join(args)})"
         decl = f"{declare(ret, node['name'])}({', '.join(params)})"
+        guard = is_msvc_external(node["name"])
+        if guard:
+            out.append("#if !defined(_MSC_VER)")
         if ret == "void":
             out.append(f"{decl} {{ {call}; }}")
         else:
             out.append(f"{decl} {{ return {call}; }}")
+        if guard:
+            out.append("#endif")
     out += ["", "// the function-like macros that only alias a function, as functions"]
     for ret, name, params, callee, args in ALIASES:
         signature = ", ".join(declare(t, n) for t, n in params)
