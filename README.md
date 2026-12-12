@@ -113,8 +113,10 @@ python3 tools/test_features.py         # a consumer per feature
 python3 tools/test_template.py         # render, build and run templates/basic
 ```
 
-The module units `src/ljson.cppm`, `src/inline.cpp` and `src/macros.cppm` are generated from
-`json.h` and `jnum.h` by `tools/gen_exports.py`; change the generator, not the units.
+The module units `src/ljson.cppm`, `src/inline.cpp`, `src/macros.cppm` and the link test
+`tests/surface_link_test.cpp` are generated from `json.h` and `jnum.h` by `tools/gen_exports.py`;
+change the generator, not the units. The link test takes the address of every exported and adapted
+function through its exact type, so a declaration without a definition fails the build.
 
 ## Known upstream behavior
 

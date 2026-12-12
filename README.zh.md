@@ -108,8 +108,9 @@ python3 tools/test_features.py         # 每个 feature 的消费者
 python3 tools/test_template.py         # 渲染、构建并运行 templates/basic
 ```
 
-模块单元 `src/ljson.cppm`、`src/inline.cpp`、`src/macros.cppm` 由 `tools/gen_exports.py`
-从 `json.h` 与 `jnum.h` 生成；修改生成器，不要直接编辑这些单元。
+模块单元 `src/ljson.cppm`、`src/inline.cpp`、`src/macros.cppm` 以及链接测试
+`tests/surface_link_test.cpp` 由 `tools/gen_exports.py` 从 `json.h` 与 `jnum.h` 生成；修改生成器，
+不要直接编辑这些单元。链接测试按精确类型取每个导出函数与适配函数的地址，缺少定义会在链接期失败。
 
 ## 已知上游行为
 
