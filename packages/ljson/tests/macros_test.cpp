@@ -2,7 +2,7 @@
 // global constants exported by skl.mwrap.ljson.macros.
 import skl.mwrap.ljson.macros;
 
-static_assert(JSON_VERSION == 0X050007);
+static_assert(JSON_VERSION == 0X050008);
 static_assert(JSON_SAX_APIS_SUPPORT == 1);
 
 int main() { return 0; }

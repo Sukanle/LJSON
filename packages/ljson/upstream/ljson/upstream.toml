@@ -2,54 +2,54 @@
 # the upstream ones at the commit below; tools/gen_exports.py reads the two
 # public headers and tools/gen_exports.py --check is the audit.
 name     = "LJSON"
-version  = "5.0.7"
+version  = "5.0.8"
 license  = "MIT"
 source   = "https://github.com/Sukanle/LJSON"
-commit   = "bff77497e7306c25f5e28717081ab9644d41d7fe"
-date     = "2026-12-14"
+commit   = "63c82848be9ca5bf51ac93881a8787c492a64981"
+date     = "2026-12-18"
 provider = "vendored"
 
 [[file]]
 path   = "src/json.c"
-source = "https://github.com/Sukanle/LJSON/blob/bff77497e7306c25f5e28717081ab9644d41d7fe/src/json.c"
-sha256 = "75aaebcfa16bc043e3b1a21f131daa7631817bbcfa444ee0c04ae9f9d79dd596"
+source = "https://github.com/Sukanle/LJSON/blob/63c82848be9ca5bf51ac93881a8787c492a64981/src/json.c"
+sha256 = "6dfe2666793a15b201443b6d4b71c321fc0c3d8d1c72ed9cdb77745cabd4cf41"
 
 [[file]]
 path   = "src/json.h"
-source = "https://github.com/Sukanle/LJSON/blob/bff77497e7306c25f5e28717081ab9644d41d7fe/src/json.h"
-sha256 = "b129a6a01b686401cd7823be7d07f2232cd9f526ad4da1374e1df8ea1263a7c2"
+source = "https://github.com/Sukanle/LJSON/blob/63c82848be9ca5bf51ac93881a8787c492a64981/src/json.h"
+sha256 = "18037591dd5e492397fa2ff562c662a6b0f59c8eba603ade0fa7f7384f6f0ce4"
 
 [[file]]
 path   = "src/jnum.c"
-source = "https://github.com/Sukanle/LJSON/blob/bff77497e7306c25f5e28717081ab9644d41d7fe/src/jnum.c"
-sha256 = "75d7f823d8b945451275041a93114e4437988281c16593f54be70b69490a3c7f"
+source = "https://github.com/Sukanle/LJSON/blob/63c82848be9ca5bf51ac93881a8787c492a64981/src/jnum.c"
+sha256 = "56790cb7fb94331dd4748c3ef209b56f6483f34de89acf499ac1c89885b5072c"
 
 [[file]]
 path   = "src/jnum.h"
-source = "https://github.com/Sukanle/LJSON/blob/bff77497e7306c25f5e28717081ab9644d41d7fe/src/jnum.h"
+source = "https://github.com/Sukanle/LJSON/blob/63c82848be9ca5bf51ac93881a8787c492a64981/src/jnum.h"
 sha256 = "98319cea9d65205d6e398a3ab1102a31e2121fb6dd6126d92a8db533941fd3ea"
 
 [[file]]
 path   = "src/grisu2.c"
-source = "https://github.com/Sukanle/LJSON/blob/bff77497e7306c25f5e28717081ab9644d41d7fe/src/grisu2.c"
+source = "https://github.com/Sukanle/LJSON/blob/63c82848be9ca5bf51ac93881a8787c492a64981/src/grisu2.c"
 sha256 = "775c178fb518156a2b9e8950dd3c037974bee8d61d55da7f34b6cd31232a3603"
 
 [[file]]
 path   = "src/dragonbox.c"
-source = "https://github.com/Sukanle/LJSON/blob/bff77497e7306c25f5e28717081ab9644d41d7fe/src/dragonbox.c"
+source = "https://github.com/Sukanle/LJSON/blob/63c82848be9ca5bf51ac93881a8787c492a64981/src/dragonbox.c"
 sha256 = "b9ae51d4bd7e2c3e395349c49f04698395fba81a4fa0762c5dc0fa9e7be03e01"
 
 [[document]]
 path   = "LICENSE"
-source = "https://github.com/Sukanle/LJSON/blob/bff77497e7306c25f5e28717081ab9644d41d7fe/LICENSE"
+source = "https://github.com/Sukanle/LJSON/blob/63c82848be9ca5bf51ac93881a8787c492a64981/LICENSE"
 sha256 = "e09d2fac58e0eabdab456f9db3ab4f456374dd881054604d029c92aa66049cfa"
 
 [[document]]
 path   = "README.md"
-source = "https://github.com/Sukanle/LJSON/blob/bff77497e7306c25f5e28717081ab9644d41d7fe/README.md"
-sha256 = "dc627a1b3396ef682631dd874da26dd74ed494e9e18d45203ef35e4a16129260"
+source = "https://github.com/Sukanle/LJSON/blob/63c82848be9ca5bf51ac93881a8787c492a64981/README.md"
+sha256 = "c0287e2773473c3dcb068a129f0d823cebda59b2634d0dd0bd1d93a2c1242c54"
 
 [[document]]
 path   = "README_zh-cn.md"
-source = "https://github.com/Sukanle/LJSON/blob/bff77497e7306c25f5e28717081ab9644d41d7fe/README_zh-cn.md"
-sha256 = "8b959816c11fe14c5aedda90dacfddccb8c4edf55865015230efe56d3610fb5a"
+source = "https://github.com/Sukanle/LJSON/blob/63c82848be9ca5bf51ac93881a8787c492a64981/README_zh-cn.md"
+sha256 = "478c95c45e25c6f89a1622a3660db2eebf0ba7da626a81832205f75f74cd1b92"

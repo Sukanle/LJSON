@@ -6,7 +6,7 @@
 
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-blue.svg)](https://en.cppreference.com/w/cpp/23) [![License](https://img.shields.io/badge/license-Apache--2.0.svg)](LICENSE) [![mwrap](https://img.shields.io/badge/mwrap-third--party-blue)](https://github.com/mcpplibs/mwrap) [![CI](https://github.com/Sukanle/LJSON/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sukanle/LJSON/actions/workflows/ci.yml)
 
-LJSON 是一个库、两个引擎：支持 7 种 parse 模式与 4 种 print 模式的 JSON5 解析/打印引擎，以及双向高速 number↔string 引擎。它使用 C99 编写，没有第三方依赖，也不需要 SIMD。本包用 mcpp 构建 LJSON 5.0.7，并提供两层接口：`skl.ljson` 中的 RAII/STL C++ API，以及 `skl.mwrap.ljson` 中的原始 C 接口。实现是 `packages/ljson/upstream/ljson/` 中 vendored 的上游源码，不是 `compat.*` 包。
+LJSON 是一个库、两个引擎：支持 7 种 parse 模式与 4 种 print 模式的 JSON5 解析/打印引擎，以及双向高速 number↔string 引擎。它使用 C99 编写，没有第三方依赖，也不需要 SIMD。本包用 mcpp 构建 LJSON 5.0.8，并提供两层接口：`skl.ljson` 中的 RAII/STL C++ API，以及 `skl.mwrap.ljson` 中的原始 C 接口。实现是 `packages/ljson/upstream/ljson/` 中 vendored 的上游源码，不是 `compat.*` 包。
 
 C 接口保留上游名称。具有外部链接的函数——`json_parse_common`、`json_get_object_item`、`json_print_common`、`jnum_dtoa` 等——以原名在全局作用域导出。头文件中的 `static inline` API 具有内部链接，无法按名称导出，因此 `json_parse_str`、`json_print_format`、`json_create_int`、各类型 `json_add_*` 等被适配为同名同签名的全局函数。对象式宏（`JSON_VERSION`、`JSON_SAX_APIS_SUPPORT`）是全局常量。
 
@@ -20,7 +20,7 @@ C 接口保留上游名称。具有外部链接的函数——`json_parse_common
 
 ```toml
 [dependencies]
-skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.7" }
+skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.8" }
 ```
 
 ```cpp
@@ -45,7 +45,7 @@ int main() {
 
 `Document` 拥有整棵树；`Value` 是非拥有视图，owner 销毁后失效。`Document::parse` 会复制输入，因此可以直接传字符串字面量。需要零拷贝 reuse 时使用 `Pool::parse_reuse`，它会把缓冲区移动进文档。
 
-本包尚未进入 mcpp-index，因此通过仓库和 release tag 使用。注册之后依赖写作 `skl.ljson = "5.0.7"`，模板为 `mcpp new app --template skl.ljson@5.0.7`。
+本包尚未进入 mcpp-index，因此通过仓库和 release tag 使用。注册之后依赖写作 `skl.ljson = "5.0.8"`，模板为 `mcpp new app --template skl.ljson@5.0.8`。
 
 ## C++ API
 
@@ -86,7 +86,7 @@ int main() {
 | `error-print`          | `JSON_ERROR_PRINT_ENABLE=1`   | 将解析错误打印到 stderr             |
 
 ```toml
-skl.ljson = { version = "5.0.7", features = ["json5-full"] }
+skl.ljson = { version = "5.0.8", features = ["json5-full"] }
 ```
 
 ## 项目结构
@@ -125,7 +125,7 @@ python3 tools/test_template.py         # 渲染、构建并运行 packages/ljson
 
 ## 版本
 
-包版本跟随 LJSON 版本 `5.0.7`，对应 commit `bff7749`（2026-12-14）。wrapper 修复追加修订号：`5.0.7.1`。上游源码、许可证与校验和见 `packages/ljson/upstream/ljson/upstream.toml`。
+包版本跟随 LJSON 版本 `5.0.8`，对应 commit `63c8284`（2026-12-18）。wrapper 修复追加修订号：`5.0.8.1`。上游源码、许可证与校验和见 `packages/ljson/upstream/ljson/upstream.toml`。
 
 ## 许可证
 

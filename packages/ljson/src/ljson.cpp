@@ -289,12 +289,10 @@ void Pool::refresh() noexcept {
 
 size_t Pool::memory_usage() const noexcept {
     if (!_state) return 0;
-    const int objects = pjson_memory_statistics(&_state->mem.obj_mgr);
-    const int keys = pjson_memory_statistics(&_state->mem.key_mgr);
-    const int strings = pjson_memory_statistics(&_state->mem.str_mgr);
-    return static_cast<size_t>(objects < 0 ? 0 : objects)
-         + static_cast<size_t>(keys < 0 ? 0 : keys)
-         + static_cast<size_t>(strings < 0 ? 0 : strings);
+    const unsigned int objects = pjson_memory_statistics(&_state->mem.obj_mgr);
+    const unsigned int keys = pjson_memory_statistics(&_state->mem.key_mgr);
+    const unsigned int strings = pjson_memory_statistics(&_state->mem.str_mgr);
+    return static_cast<size_t>(objects) + static_cast<size_t>(keys) + static_cast<size_t>(strings);
 }
 
 // -------------------------------------------------------------------- Value

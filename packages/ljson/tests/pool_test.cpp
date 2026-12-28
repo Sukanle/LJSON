@@ -27,7 +27,7 @@ int main() {
     if (fast) {
         expect(strcmp(fast_text, fast_text_copy) == 0, "pool mode keeps the source");
         expect(json_get_int_value(json_get_object_item(fast, "id", nullptr)) == 11, "pool int");
-        expect(pjson_memory_statistics(&mem.obj_mgr) >= (int)sizeof(json_object), "pjson_memory_statistics");
+        expect(pjson_memory_statistics(&mem.obj_mgr) >= sizeof(json_object), "pjson_memory_statistics");
     }
     pjson_memory_refresh(&mem);
 

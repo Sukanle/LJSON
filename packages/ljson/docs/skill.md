@@ -1,6 +1,6 @@
 ---
 name: skl.ljson
-description: LJSON 5.0.7 as a C++23 module - an RAII/STL C++ API in import skl.ljson and the raw C interface in import skl.mwrap.ljson. Use when a project needs to parse or print JSON5, choose DOM/pool/reuse/file/SAX modes, or convert numbers with jnum.
+description: LJSON 5.0.8 as a C++23 module - an RAII/STL C++ API in import skl.ljson and the raw C interface in import skl.mwrap.ljson. Use when a project needs to parse or print JSON5, choose DOM/pool/reuse/file/SAX modes, or convert numbers with jnum.
 ---
 
 # skl.ljson
@@ -14,9 +14,9 @@ LJSON parses and prints JSON5 and converts numbers to and from strings. The impl
 Dependency:
 
 ```toml
-skl.ljson = { version = "5.0.7" }
+skl.ljson = { version = "5.0.8" }
 # or before the index entry exists:
-skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.7" }
+skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.8" }
 ```
 
 ## C++ API
@@ -57,7 +57,7 @@ C++ parse modes: `Document::parse` is mode 1 (malloc, copies strings), `Document
 
 The headers' `static inline` API has internal linkage and cannot be exported by name. It is adapted as global functions of the same names and signatures: `json_parse_str`, `json_fast_parse_str`, `json_reuse_parse_str`, `json_parse_file`, `json_print_format`, `json_print_unformat`, `json_fprint_format`, `json_create_*`, `json_add_*`, `json_get_*_value`, `json_set_*`, `json_sax_print_*`, `json_sax_parse_str`, `jnum_parse`, `jnum_atoi`, `jnum_dtoa`, ...
 
-The function-like macros that only alias a function (`json_array_append_null`, `json_object_append_object`, `json_sax_print_array_start`, ...) are global functions of the same name. Object-like macros are global constants: `JSON_VERSION` (0x050007), `JSON_SAX_APIS_SUPPORT` (1).
+The function-like macros that only alias a function (`json_array_append_null`, `json_object_append_object`, `json_sax_print_array_start`, ...) are global functions of the same name. Object-like macros are global constants: `JSON_VERSION` (0x050008), `JSON_SAX_APIS_SUPPORT` (1).
 
 ### C program
 

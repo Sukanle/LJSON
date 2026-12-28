@@ -1,6 +1,6 @@
 # skl.ljson
 
-LJSON 5.0.7 with a C++23 API: the JSON5 parser/printer (seven parse modes, four print modes) and the `jnum` number↔string engine, with the upstream C implementation vendored under [`upstream/ljson/`](upstream/ljson/).
+LJSON 5.0.8 with a C++23 API: the JSON5 parser/printer (seven parse modes, four print modes) and the `jnum` number↔string engine, with the upstream C implementation vendored under [`upstream/ljson/`](upstream/ljson/).
 
 This is the `packages/ljson` member of the LJSON mcpp workspace. The package exports two layers:
 
@@ -10,7 +10,7 @@ This is the `packages/ljson` member of the LJSON mcpp workspace. The package exp
 
 ```toml
 [dependencies]
-skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.7" }
+skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.8" }
 ```
 
 ```cpp

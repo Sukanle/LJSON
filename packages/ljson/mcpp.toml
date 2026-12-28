@@ -1,9 +1,9 @@
-# skl.ljson — LJSON 5.0.7 as a C++23 module. The mwrap specification:
+# skl.ljson — LJSON 5.0.8 as a C++23 module. The mwrap specification:
 # https://github.com/mcpplibs/mwrap/blob/main/spec/mwrap.md
 [package]
 namespace = "skl"
 name = "ljson"
-version = "5.0.7"
+version = "5.0.8"
 description = "LJSON, the JSON5 parser/printer and number<->string engine, as a C++23 module (import skl.ljson;)"
 license = "Apache-2.0"
 authors = ["Sukanle"]
@@ -61,7 +61,7 @@ small-lut = { defines = ["USING_SMALL_LUT=1"] }
 error-print = { defines = ["JSON_ERROR_PRINT_ENABLE=1"] }
 
 [package.metadata.mwrap]
-upstream-version = "5.0.7"
+upstream-version = "5.0.8"
 
 # The wrapper's license and the upstream's, beside a program that uses it.
 [[runtime.deploy]]
