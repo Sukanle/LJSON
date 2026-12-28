@@ -13,13 +13,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "packages" / "ljson"
 TEMPLATE = PACKAGE / "templates" / "basic"
 NAME = "ljson-template"
-VERSION = "5.0.6"
+VERSION = tomllib.loads((PACKAGE / "mcpp.toml").read_text())["package"]["version"]
 
 
 def main() -> int:
@@ -47,7 +48,7 @@ def main() -> int:
         result = subprocess.run(
             command, cwd=work, capture_output=True, text=True, env=dict(os.environ, XLINGS_NON_INTERACTIVE="1")
         )
-        expected = ["LJSON 5.0.6 (mask 0xcafe)", "tag 2: streaming", '{"name":"LJSON","version":"5.0.6"']
+        expected = [f"LJSON {VERSION} (mask 0xcafe)", "tag 2: streaming", f'{{"name":"LJSON","version":"{VERSION}"']
         ok = result.returncode == 0 and all(text in result.stdout for text in expected)
         print(f"template/basic {'ok' if ok else 'FAIL'}")
         if not ok:

@@ -96,7 +96,7 @@ def main() -> int:
 
     for language in ("README.md", "README.zh.md"):
         text = (ROOT / language).read_text()
-        for needle in (IDENTITY, "5.0.6", "upstream/ljson/"):
+        for needle in (IDENTITY, version, "upstream/ljson/"):
             if needle not in text:
                 fail(f"{language} does not mention {needle}")
 

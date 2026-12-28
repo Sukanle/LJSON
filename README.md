@@ -6,7 +6,7 @@
 
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-blue.svg)](https://en.cppreference.com/w/cpp/23) [![License](https://img.shields.io/badge/license-Apache--2.0.svg)](LICENSE) [![mwrap](https://img.shields.io/badge/mwrap-third--party-blue)](https://github.com/mcpplibs/mwrap) [![CI](https://github.com/Sukanle/LJSON/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sukanle/LJSON/actions/workflows/ci.yml)
 
-LJSON is one library with two engines: a JSON5 parser/printer with seven parse modes and four print modes, and a fast bidirectional number↔string engine. It is written in C99, has no third-party dependency and needs no SIMD. This package builds LJSON 5.0.6 with mcpp and offers two layers: an RAII/STL C++ API in `skl.ljson`, and the raw C interface in `skl.mwrap.ljson`. The implementation is the vendored upstream source under `packages/ljson/upstream/ljson/`, not a `compat.*` package.
+LJSON is one library with two engines: a JSON5 parser/printer with seven parse modes and four print modes, and a fast bidirectional number↔string engine. It is written in C99, has no third-party dependency and needs no SIMD. This package builds LJSON 5.0.7 with mcpp and offers two layers: an RAII/STL C++ API in `skl.ljson`, and the raw C interface in `skl.mwrap.ljson`. The implementation is the vendored upstream source under `packages/ljson/upstream/ljson/`, not a `compat.*` package.
 
 The C interface keeps the upstream names. Functions with external linkage — `json_parse_common`, `json_get_object_item`, `json_print_common`, `jnum_dtoa`, … — are exported globally. The headers' `static inline` API has internal linkage and cannot be exported by name, so `json_parse_str`, `json_print_format`, `json_create_int`, the typed `json_add_*` helpers and the rest are adapted as global functions with the same names and signatures. The object-like macros (`JSON_VERSION`, `JSON_SAX_APIS_SUPPORT`) are global constants.
 
@@ -20,7 +20,7 @@ The C interface keeps the upstream names. Functions with external linkage — `j
 
 ```toml
 [dependencies]
-skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.6" }
+skl.ljson = { git = "https://github.com/Sukanle/LJSON.git", tag = "v5.0.7" }
 ```
 
 ```cpp
@@ -45,7 +45,7 @@ int main() {
 
 `Document` owns the tree; `Value` is a non-owning view and becomes invalid when its owner is destroyed. `Document::parse` copies the input, so a string literal is safe. For zero-copy reuse use `Pool::parse_reuse`, which moves the buffer into the document.
 
-The package is not in mcpp-index yet, so it is used by repository and release tag. Once it is registered the dependency is `skl.ljson = "5.0.6"` and the template is `mcpp new app --template skl.ljson@5.0.6`.
+The package is not in mcpp-index yet, so it is used by repository and release tag. Once it is registered the dependency is `skl.ljson = "5.0.7"` and the template is `mcpp new app --template skl.ljson@5.0.7`.
 
 ## C++ API
 
@@ -86,7 +86,7 @@ Upstream is speed first: comments and single-quoted/unquoted keys are off. A fea
 | `error-print`          | `JSON_ERROR_PRINT_ENABLE=1`   | print parse errors to stderr                          |
 
 ```toml
-skl.ljson = { version = "5.0.6", features = ["json5-full"] }
+skl.ljson = { version = "5.0.7", features = ["json5-full"] }
 ```
 
 ## Project structure
@@ -123,13 +123,9 @@ python3 tools/test_template.py         # render, build and run packages/ljson/te
 
 `packages/ljson/modules/ljson.cppm` and `packages/ljson/src/ljson.cpp` are the hand-written C++ API. The C interface units `packages/ljson/modules/mwrap_ljson.cppm`, `packages/ljson/src/mwrap_ljson.cpp`, `packages/ljson/modules/macros.cppm` and the link test `packages/ljson/tests/surface_link_test.cpp` are generated from `json.h` and `jnum.h` by `tools/gen_exports.py`; change the generator, not those units. The link test takes the address of every exported and adapted function through its exact type, so a declaration without a definition fails the build.
 
-## Known upstream behavior
-
-LJSON 5.0.6 can abort while freeing a partially built tree on some malformed inputs, for example an unquoted key while `json5-special-quotes` is off. This is the vendored upstream's parse-error path, not a module change. Validate untrusted input, or turn on `json5-full` where those forms are intended to be valid; valid documents, and the malformed forms tested here, return `nullptr` from the C interface and a `ParseError` from the C++ API.
-
 ## Version
 
-The package version is the LJSON version, `5.0.6`, from commit `d2f329c` (2026-11-09). A wrapper fix appends a revision: `5.0.6.1`. Upstream source, license and checksums are in `packages/ljson/upstream/ljson/upstream.toml`.
+The package version is the LJSON version, `5.0.7`, from commit `bff7749` (2026-12-14). A wrapper fix appends a revision: `5.0.7.1`. Upstream source, license and checksums are in `packages/ljson/upstream/ljson/upstream.toml`.
 
 ## License
 

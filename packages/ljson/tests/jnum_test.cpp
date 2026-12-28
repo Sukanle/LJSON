@@ -17,7 +17,7 @@ static void expect(bool ok, const char *what) {
 }
 
 int main() {
-    static_assert(JSON_VERSION == 0X050006);
+    static_assert(JSON_VERSION == 0X050007);
     static_assert(JSON_SAX_APIS_SUPPORT == 1);
 
     char buffer[32];

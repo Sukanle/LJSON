@@ -10,7 +10,7 @@ int main() {
     // default.  Document::parse copies the text into the parser's buffer.
     constexpr std::string_view source = R"({
         "name": "LJSON",
-        "version": "5.0.6",
+        "version": "5.0.7",
         "tags": ["json5", "fast", "streaming",],
         "mask": 0xCAFE,
     })";
